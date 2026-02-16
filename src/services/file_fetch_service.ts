@@ -5,14 +5,16 @@ export const fileFetchService = async (
   limit: number,
   fileType?: string,
   sortBy?: string,
+  isDeleted?: boolean,
 ) => {
   const skip = (page - 1) * limit;
 
   let where: any = {};
 
-  where.isDeleted = false;
+  where.isDeleted = isDeleted || false;
+  where.permanentDeleteRequested = false;
 
-  if (fileType) {
+  if (fileType && fileType !== "all") {
     where.mimeType = { contains: fileType, mode: "insensitive" };
   }
 
@@ -31,6 +33,7 @@ export const fileFetchService = async (
         mimeType: true,
         size: true,
         createdAt: true,
+        updatedAt: true,
       },
       orderBy: {
         createdAt: sortBy ? (sortBy === "asc" ? "asc" : "desc") : "desc",
@@ -60,8 +63,10 @@ export const fileFetchByIdService = async (fileId: string) => {
       storedName: true,
       mimeType: true,
       path: true,
+      thumbnailPath: true,
       size: true,
       createdAt: true,
+      updatedAt: true,
     },
   });
   if (!file) {

@@ -6,6 +6,7 @@ interface FileUploadService {
   size: number;
   mimeType: string;
   path: string;
+  thumbnailPath: string | null;
 }
 
 export const fileUploadService = ({
@@ -14,6 +15,7 @@ export const fileUploadService = ({
   size,
   mimeType,
   path,
+  thumbnailPath,
 }: FileUploadService) => {
   return prisma.file.create({
     data: {
@@ -22,6 +24,7 @@ export const fileUploadService = ({
       size,
       mimeType,
       path,
+      thumbnailPath,
     },
   });
 };

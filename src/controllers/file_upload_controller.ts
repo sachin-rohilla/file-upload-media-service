@@ -1,6 +1,8 @@
 import { Request, Response, NextFunction } from "express";
 import { AppError } from "../utils/app_error";
 import { fileUploadService } from "../services/file_upload_service";
+import { generateThumbnail } from "../utils/thumbnail_generator";
+import { addThumbnailJob } from "../queue/thumbnail_generate_queue";
 
 export const fileUploadController = async (
   req: Request,
@@ -20,7 +22,16 @@ export const fileUploadController = async (
       size: size,
       mimeType: mimetype,
       path: path,
+      thumbnailPath: null,
     });
+
+    if (mimetype.startsWith("image/")) {
+      addThumbnailJob({
+        fileId: file.id,
+        originalPath: path,
+        filename: filename,
+      });
+    }
     res.status(201).json({
       success: true,
       message: "File uploaded successfully",

@@ -13,7 +13,9 @@ model File {
     mimeType      String
     size          Int
     path          String
+    thumbnailPath String?
     isDeleted     Boolean @default(false)
+    permanentDeleteRequested Boolean @default(false)
     createdAt     DateTime @default(now())
     updatedAt     DateTime @updatedAt     
 }

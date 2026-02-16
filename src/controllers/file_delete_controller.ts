@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import { AppError } from "../utils/app_error";
 import {
   fileBulkDeleteService,
+  filePermanentDeleteService,
   fileSingleDeleteService,
 } from "../services/file_delete_service";
 
@@ -47,6 +48,28 @@ export const fileBulkDeleteController = async (
     });
   } catch (error) {
     console.error("Error in fileBulkDeleteController", error);
+    next(error);
+  }
+};
+
+export const filePermanentDeleteController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { fileIds } = req.body as { fileIds: string[] };
+
+    if (!fileIds || !Array.isArray(fileIds) || fileIds.length === 0) {
+      throw new AppError("fileIds array is required", 400);
+    }
+    const result = await filePermanentDeleteService(fileIds);
+    res.status(200).json({
+      success: true,
+      message: "File deletion process completed",
+    });
+  } catch (error) {
+    console.log("Error in filePermanentDeleteController", error);
     next(error);
   }
 };
